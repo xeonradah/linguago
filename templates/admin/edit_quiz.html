@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Quiz - Admin - LinguaGo{% endblock %}
+
+{% block content %}
+<style>
+    /* Logo-inspired blue gradient - matching logo blue */
+    .logo-blue-gradient {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Blue button matching logo */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+</style>
+
+<div class="mb-6" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)">
+    <a href="{{ url_for('admin_quizzes') }}" 
+       class="inline-flex items-center gap-2 text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 transition"
+       :class="loaded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back to Quizzes</span>
+    </a>
+</div>
+
+<div class="mb-10" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 150)">
+    <div class="transition-all duration-500" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <h1 class="text-3xl md:text-4xl font-bold mb-3 logo-blue-gradient">
+            Edit Quiz
+        </h1>
+        <p class="text-lg text-stone-600 dark:text-stone-400 flex items-center gap-2">
+            <i data-lucide="edit" class="w-5 h-5 text-blue-400"></i>
+            Update quiz information
+        </p>
+    </div>
+</div>
+
+<div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800"
+     x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+    <div class="card-body" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <form method="POST">
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="label">
+                        <span class="label-text text-stone-700 dark:text-stone-200 font-medium">Lesson</span>
+                    </label>
+                    <select name="lesson_id" required 
+                            class="select select-bordered w-full bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 focus:border-blue-500 focus:ring-blue-500">
+                        {% for lesson in lessons %}
+                        <option value="{{ lesson.id }}" {% if lesson.id == quiz.lesson_id %}selected{% endif %}>
+                            {{ lesson.level.name }} - {{ lesson.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="label">
+                        <span class="label-text text-stone-700 dark:text-stone-200 font-medium">Quiz Type</span>
+                    </label>
+                    <select name="type" required 
+                            class="select select-bordered w-full bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 focus:border-blue-500 focus:ring-blue-500">
+                        <option value="mcq" {% if quiz.type == 'mcq' %}selected{% endif %}>Multiple Choice</option>
+                        <option value="fill" {% if quiz.type == 'fill' %}selected{% endif %}>Fill in the Blank</option>
+                        <option value="matching" {% if quiz.type == 'matching' %}selected{% endif %}>Matching</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="label">
+                    <span class="label-text text-stone-700 dark:text-stone-200 font-medium">Pass Score (%)</span>
+                </label>
+                <input type="number" name="pass_score" value="{{ quiz.pass_score }}" min="0" max="100" required 
+                       class="input input-bordered w-full bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 focus:border-blue-500 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="label">
+                    <span class="label-text text-stone-700 dark:text-stone-200 font-medium">Quiz Data (JSON format)</span>
+                </label>
+                <textarea name="payload" rows="10" required 
+                          class="textarea textarea-bordered w-full bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 focus:border-blue-500 focus:ring-blue-500 font-mono text-sm">{{ quiz.payload }}</textarea>
+            </div>
+            <button type="submit" class="btn gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                Update Quiz
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Lessons - Admin - LinguaGo{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('admin_dashboard') }}" class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center">
+        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+        </svg>
+        Back to Admin Dashboard
+    </a>
+</div>
+
+<div class="mb-8">
+    <h1 class="text-4xl font-bold">Manage Lessons</h1>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+    <h2 class="text-2xl font-bold mb-4">Add New Lesson</h2>
+    <form method="POST" action="{{ url_for('admin_add_lesson') }}">
+        <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">Lesson Title</label>
+                <input type="text" name="title" required class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">Level</label>
+                <select name="level_id" required class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+                    {% for level in levels %}
+                    <option value="{{ level.id }}">{{ level.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Order Number</label>
+            <input type="number" name="order_num" required class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Content (HTML)</label>
+            <textarea name="content_html" rows="6" required class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition">
+            Add Lesson
+        </button>
+    </form>
+</div>
+
+<div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800"
+     x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+    <div class="card-body" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="avatar placeholder">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">All Lessons</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="table table-zebra w-full">
+                <thead>
+                    <tr class="bg-stone-100 dark:bg-stone-800">
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold py-4 px-4">Title</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold py-4 px-4">Level</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold py-4 px-4 text-center">Order</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold py-4 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lesson in lessons %}
+                    <tr class="hover:bg-stone-100 dark:hover:bg-stone-800/50 transition-colors">
+                        <td class="font-medium text-stone-700 dark:text-stone-200 py-4 px-4">{{ lesson.title }}</td>
+                        <td class="text-stone-600 dark:text-stone-400 py-4 px-4">
+                            <span class="badge badge-outline badge-sm">{{ lesson.level.name }}</span>
+                        </td>
+                        <td class="text-stone-600 dark:text-stone-400 py-4 px-4 text-center">
+                            <span class="badge badge-ghost badge-sm">{{ lesson.order_num }}</span>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div class="flex gap-2 justify-end">
+                                <a href="{{ url_for('admin_edit_lesson', lesson_id=lesson.id) }}" 
+                                   class="btn btn-sm gap-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 border-none shadow-sm">
+                                    <i data-lucide="edit" class="w-4 h-4"></i>
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('admin_delete_lesson', lesson_id=lesson.id) }}" class="inline">
+                                    <button type="submit" onclick="return confirm('Are you sure?')" 
+                                            class="btn btn-sm gap-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 border-none shadow-sm">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin - LinguaGo{% endblock %}
+
+{% block content %}
+<style>
+    /* Logo-inspired blue gradient - matching logo blue */
+    .logo-blue-gradient {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Blue button matching logo */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+</style>
+
+<div class="mb-6" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)">
+    <a href="{{ url_for('admin_dashboard') }}" 
+       class="inline-flex items-center gap-2 text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 transition"
+       :class="loaded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back to Admin Dashboard</span>
+    </a>
+</div>
+
+<div class="mb-10" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 150)">
+    <div class="transition-all duration-500" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <h1 class="text-3xl md:text-4xl font-bold mb-3 logo-blue-gradient">
+            Manage Users
+        </h1>
+        <p class="text-lg text-stone-600 dark:text-stone-400 flex items-center gap-2">
+            <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
+            View and manage user accounts
+        </p>
+    </div>
+</div>
+
+<div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800"
+     x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+    <div class="card-body" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="avatar placeholder">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                    <i data-lucide="user-circle" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">All Users</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="table table-zebra w-full">
+                <thead>
+                    <tr class="bg-stone-100 dark:bg-stone-800">
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold">Fullname</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold">Email</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold">Joined</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold">Progress</th>
+                        <th class="text-stone-700 dark:text-stone-300 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="hover:bg-stone-100 dark:hover:bg-stone-800/50 transition-colors">
+                        <td class="font-medium text-stone-700 dark:text-stone-200">{{ user.username }}</td>
+                        <td class="text-stone-600 dark:text-stone-400">{{ user.email }}</td>
+                        <td class="text-stone-600 dark:text-stone-400">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
+                                <span class="text-sm text-stone-600 dark:text-stone-400">
+                                    {{ user.progress|selectattr('completed', 'equalto', True)|list|length }} lessons completed
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <button onclick="showResetPasswordModal({{ user.id }}, '{{ user.username }}')" 
+                                    class="btn btn-sm gap-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 border-none shadow-sm">
+                                <i data-lucide="key" class="w-4 h-4"></i>
+                                Reset Password
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="resetPasswordModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="card bg-stone-50 dark:bg-stone-900/95 shadow-xl border border-stone-200 dark:border-stone-800 max-w-md w-full"
+         x-data="{ show: false }" 
+         x-init="$watch('show', value => { if (value) { setTimeout(() => show = true, 10) } })"
+         @click.away="closeResetPasswordModal()">
+        <div class="card-body">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="avatar placeholder">
+                    <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                        <i data-lucide="key" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <h3 class="card-title text-2xl text-stone-700 dark:text-stone-200">Reset Password</h3>
+            </div>
+            <p class="mb-6 text-stone-600 dark:text-stone-400">
+                Reset password for user: <span id="resetUsername" class="font-semibold text-stone-700 dark:text-stone-200"></span>
+            </p>
+            <form id="resetPasswordForm" method="POST">
+                <div class="mb-4">
+                    <label class="label">
+                        <span class="label-text text-stone-700 dark:text-stone-200 font-medium">New Password</span>
+                    </label>
+                    <input type="password" name="new_password" required 
+                           class="input input-bordered w-full bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 focus:border-blue-500 focus:ring-blue-500">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="btn btn-sm gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md flex-1">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        Reset Password
+                    </button>
+                    <button type="button" onclick="closeResetPasswordModal()" 
+                            class="btn btn-sm gap-2 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 shadow-sm">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function showResetPasswordModal(userId, username) {
+    document.getElementById('resetUsername').textContent = username;
+    document.getElementById('resetPasswordForm').action = `/admin/user/${userId}/reset_password`;
+    const modal = document.getElementById('resetPasswordModal');
+    modal.classList.remove('hidden');
+    // Initialize icons after modal is shown
+    if (typeof lucide !== 'undefined') {
+        setTimeout(() => lucide.createIcons(), 100);
+    }
+}
+
+function closeResetPasswordModal() {
+    document.getElementById('resetPasswordModal').classList.add('hidden');
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeResetPasswordModal();
+    }
+});
+</script>
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - LinguaGo{% endblock %}
+
+{% block content %}
+<style>
+    /* Logo-inspired blue gradient - matching logo blue */
+    .logo-blue-gradient {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Blue avatar colors matching logo */
+    .logo-blue-avatar-beginner {
+        background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
+    }
+    .logo-blue-avatar-intermediate {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+    }
+    .logo-blue-avatar-advanced {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    /* Blue progress bar matching logo */
+    .logo-blue-progress {
+        background: linear-gradient(90deg, #93c5fd 0%, #60a5fa 50%, #3b82f6 100%);
+    }
+    /* Blue button matching logo */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    /* Unlock Animations */
+    @keyframes unlock-glow {
+        0%, 100% {
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        50% {
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.8), 0 0 50px rgba(59, 130, 246, 0.4);
+            border-color: rgba(59, 130, 246, 1);
+        }
+    }
+    
+    @keyframes unlock-bounce {
+        0%, 100% {
+            transform: translateY(0) scale(1);
+        }
+        25% {
+            transform: translateY(-10px) scale(1.05);
+        }
+        50% {
+            transform: translateY(-5px) scale(1.02);
+        }
+        75% {
+            transform: translateY(-8px) scale(1.03);
+        }
+    }
+    
+    @keyframes unlock-shimmer {
+        0% {
+            background-position: -200% center;
+        }
+        100% {
+            background-position: 200% center;
+        }
+    }
+    
+    .unlock-highlight {
+        animation: unlock-glow 2s ease-in-out infinite, unlock-bounce 1.5s ease-in-out;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .unlock-highlight::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.4),
+            transparent
+        );
+        animation: unlock-shimmer 2s ease-in-out infinite;
+    }
+    
+    .newly-unlocked {
+        animation: unlock-glow 3s ease-in-out, unlock-bounce 1.5s ease-in-out;
+    }
+    
+    .level-unlock-badge {
+        animation: unlock-bounce 1.5s ease-in-out;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    /* Fireworks Animation */
+    #fireworks-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10000;
+        overflow: hidden;
+    }
+    
+    .firework {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    @keyframes firework-explosion {
+        0% {
+            transform: scale(0);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(1);
+            opacity: 0;
+        }
+    }
+    
+    .firework-particle {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: firework-explosion 1s ease-out forwards;
+    }
+</style>
+
+<!-- Fireworks Container -->
+{% if show_welcome_animation %}
+<div id="fireworks-container"></div>
+{% endif %}
+
+<!-- Hero Section -->
+<div class="mb-10" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="transition-all duration-500" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+            <h1 class="text-2xl md:text-3xl font-bold mb-3 logo-blue-gradient">
+                Welcome, {{ current_user.username }}!
+            </h1>
+            <p class="text-lg text-stone-600 dark:text-stone-400 flex items-center gap-2">
+                <i data-lucide="book-open" class="w-5 h-5 text-blue-400"></i>
+                {% if current_user.progress|selectattr('completed', 'equalto', True)|list|length > 0 %}Continue{% else %}Start{% endif %} your Japanese learning journey
+            </p>
+        </div>
+        <div class="stats shadow-sm bg-stone-50 dark:bg-stone-900/30 border border-stone-200 dark:border-stone-800">
+            <div class="stat">
+                <div class="stat-figure text-blue-400">
+                    <i data-lucide="award" class="w-8 h-8"></i>
+                </div>
+                <div class="stat-title text-stone-600 dark:text-stone-400">Levels Completed</div>
+                <div class="stat-value text-blue-500 dark:text-blue-400">
+                    {{ level_data|selectattr('is_completed')|list|length }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Levels Grid -->
+<div class="space-y-6" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+    {% for data in level_data %}
+    <div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 {% if not data.is_unlocked %}opacity-60{% endif %}"
+         :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+         style="transition-delay: {{ loop.index0 * 100 }}ms">
+        <div class="card-body">
+            <!-- Level Header -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="avatar placeholder">
+                        <div class="rounded-full w-16 h-16 text-white {% if data.level.name == 'Beginner' %}logo-blue-avatar-beginner{% elif data.level.name == 'Intermediate' %}logo-blue-avatar-intermediate{% else %}logo-blue-avatar-advanced{% endif %}">
+                            {% if data.level.name == 'Beginner' %}
+                                <i data-lucide="circle-dot" class="w-8 h-8"></i>
+                            {% elif data.level.name == 'Intermediate' %}
+                                <i data-lucide="sprout" class="w-8 h-8"></i>
+                            {% else %}
+                                <i data-lucide="tree-deciduous" class="w-8 h-8"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">{{ data.level.name }}</h2>
+                        <p class="text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 mt-1">
+                            <i data-lucide="book" class="w-4 h-4 text-blue-400"></i>
+                            {{ data.completed_lessons }} / {{ data.total_lessons }} lessons completed
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Status Badges -->
+                <div class="flex flex-wrap items-center gap-2">
+                    {% if data.is_completed %}
+                        <div class="badge gap-2 px-4 py-3 bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Completed
+                        </div>
+                        {% if data.certificate_path %}
+                        <a href="{{ url_for('certificate', level_id=data.level.id) }}" 
+                           class="btn btn-sm gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Download Certificate
+                        </a>
+                        {% endif %}
+                    {% elif not data.is_unlocked %}
+                        <div class="badge gap-2 px-4 py-3 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-700">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            Locked
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-stone-600 dark:text-stone-400 flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-blue-400"></i>
+                        Progress
+                    </span>
+                    <span class="text-sm font-bold text-blue-500 dark:text-blue-400">{{ data.progress_percent }}%</span>
+                </div>
+                <div class="w-full bg-stone-200 dark:bg-stone-800 rounded-full h-3 overflow-hidden">
+                    <div class="logo-blue-progress h-3 rounded-full transition-all duration-500" style="width: {{ data.progress_percent }}%"></div>
+                </div>
+            </div>
+            
+            <!-- Lessons Grid -->
+            {% if data.is_unlocked and data.lessons %}
+            <div class="divider my-4">
+                <span class="text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2">
+                    <i data-lucide="list" class="w-4 h-4 text-blue-400"></i>
+                    Lessons
+                </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {% for lesson_data in data.lessons %}
+                {% set lesson = lesson_data.lesson %}
+                {% if lesson_data.is_unlocked %}
+                <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" 
+                   class="card bg-white dark:bg-stone-900/20 hover:bg-stone-100 dark:hover:bg-stone-900/30 border border-stone-200 dark:border-stone-800 transition-all duration-200 hover:shadow-sm hover:scale-[1.01] hover:border-blue-200 dark:hover:border-blue-800 {% if lesson_unlocked and not lesson_data.is_completed and loop.index == 1 %}unlock-highlight{% endif %}"
+                   id="lesson-{{ lesson.id }}">
+                    <div class="card-body p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3 flex-1 min-w-0">
+                                <div class="flex-shrink-0">
+                                    {% if lesson_data.is_completed %}
+                                        <div class="avatar placeholder">
+                                            <div class="bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-full w-8 h-8 border border-green-200 dark:border-green-800 flex items-center justify-center">
+                                                <span class="text-xs font-bold">{{ lesson.order_num }}</span>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="avatar placeholder">
+                                            <div class="bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full w-8 h-8 border border-blue-200 dark:border-blue-800 flex items-center justify-center {% if lesson_unlocked and loop.index == 1 %}level-unlock-badge{% endif %}">
+                                                <span class="text-xs font-bold">{{ lesson.order_num }}</span>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="font-medium text-sm truncate block text-stone-700 dark:text-stone-300">{{ lesson.title }}</span>
+                                    {% if lesson_data.is_completed and lesson_data.score %}
+                                    <span class="text-xs text-green-600 dark:text-green-400">✓ {{ lesson_data.score }}%</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-400 dark:text-stone-500 flex-shrink-0"></i>
+                        </div>
+                    </div>
+                </a>
+                {% else %}
+                <div class="card bg-stone-100 dark:bg-stone-800/30 border border-stone-300 dark:border-stone-700 opacity-60 cursor-not-allowed">
+                    <div class="card-body p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3 flex-1 min-w-0">
+                                <div class="flex-shrink-0">
+                                    <div class="avatar placeholder">
+                                        <div class="bg-stone-200 dark:bg-stone-700 text-stone-400 dark:text-stone-500 rounded-full w-8 h-8 border border-stone-300 dark:border-stone-600 flex items-center justify-center">
+                                            <i data-lucide="lock" class="w-4 h-4"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="font-medium text-sm truncate block text-stone-500 dark:text-stone-400">Lesson {{ lesson.order_num }}</span>
+                                    <span class="text-xs text-stone-400 dark:text-stone-500">Complete previous lesson</span>
+                                </div>
+                            </div>
+                            <i data-lucide="lock" class="w-5 h-5 text-stone-400 dark:text-stone-500 flex-shrink-0"></i>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Empty State -->
+{% if not level_data %}
+<div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800">
+    <div class="card-body text-center py-16">
+        <div class="flex justify-center mb-4">
+            <i data-lucide="book-x" class="w-16 h-16 text-stone-300 dark:text-stone-700"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-stone-700 dark:text-stone-200">No levels available yet</h3>
+        <p class="text-stone-500 dark:text-stone-400">Contact the administrator to add learning content.</p>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        
+        // Welcome Fireworks Animation (one-time on login)
+        const showWelcomeAnimation = {{ 'true' if show_welcome_animation else 'false' }};
+        if (showWelcomeAnimation) {
+            setTimeout(() => {
+                createFireworks();
+            }, 300);
+        }
+        
+        // Unlock animations
+        const lessonUnlocked = {{ 'true' if lesson_unlocked else 'false' }};
+        const levelUnlocked = {{ 'true' if level_unlocked else 'false' }};
+        
+        if (lessonUnlocked || levelUnlocked) {
+            // Wait for page to load
+            setTimeout(() => {
+                // Animate newly unlocked level
+                if (levelUnlocked) {
+                    const firstUnlockedLevel = document.querySelector('.newly-unlocked');
+                    if (firstUnlockedLevel) {
+                        firstUnlockedLevel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        // Create sparkle effect
+                        createSparkles(firstUnlockedLevel);
+                    }
+                }
+                
+                // Animate newly unlocked lesson
+                if (lessonUnlocked) {
+                    setTimeout(() => {
+                        const unlockedLesson = document.querySelector('.unlock-highlight');
+                        if (unlockedLesson) {
+                            unlockedLesson.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            
+                            // Create sparkle effect
+                            createSparkles(unlockedLesson);
+                            
+                            // Show notification
+                            showUnlockNotification('Lesson Unlocked!', 'Continue your learning journey');
+                        }
+                    }, 500);
+                }
+                
+                if (levelUnlocked) {
+                    setTimeout(() => {
+                        showUnlockNotification('New Level Unlocked!', 'Congratulations! A new level is now available');
+                    }, 1000);
+                }
+            }, 500);
+        }
+        
+        // Create sparkle effect
+        function createSparkles(element) {
+            const sparkleColors = ['#3b82f6', '#2563eb', '#60a5fa', '#10b981', '#f59e0b'];
+            const rect = element.getBoundingClientRect();
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.style.position = 'fixed';
+                    sparkle.style.width = '8px';
+                    sparkle.style.height = '8px';
+                    sparkle.style.borderRadius = '50%';
+                    sparkle.style.backgroundColor = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+                    sparkle.style.left = (rect.left + rect.width / 2) + 'px';
+                    sparkle.style.top = (rect.top + rect.height / 2) + 'px';
+                    sparkle.style.pointerEvents = 'none';
+                    sparkle.style.zIndex = '9999';
+                    sparkle.style.boxShadow = '0 0 10px currentColor';
+                    
+                    document.body.appendChild(sparkle);
+                    
+                    const angle = (Math.PI * 2 * i) / 20;
+                    const distance = 100 + Math.random() * 50;
+                    const endX = rect.left + rect.width / 2 + Math.cos(angle) * distance;
+                    const endY = rect.top + rect.height / 2 + Math.sin(angle) * distance;
+                    
+                    sparkle.animate([
+                        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                        { transform: `translate(${endX - rect.left - rect.width / 2}px, ${endY - rect.top - rect.height / 2}px) scale(0)`, opacity: 0 }
+                    ], {
+                        duration: 1000,
+                        easing: 'ease-out'
+                    }).onfinish = () => sparkle.remove();
+                }, i * 30);
+            }
+        }
+        
+        // Show unlock notification
+        function showUnlockNotification(title, message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 z-50 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-x-full transition-transform duration-500';
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-6 h-6 animate-spin"></i>
+                    <div>
+                        <div class="font-bold text-lg">${title}</div>
+                        <div class="text-sm opacity-90">${message}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Initialize Lucide icons for notification
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons(notification);
+            }
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 500);
+            }, 4000);
+        }
+        
+        // Clean up URL parameters after animation
+        if (lessonUnlocked || levelUnlocked) {
+            setTimeout(() => {
+                const url = new URL(window.location);
+                url.searchParams.delete('lesson_unlocked');
+                url.searchParams.delete('level_unlocked');
+                window.history.replaceState({}, '', url);
+            }, 5000);
+        }
+        
+        // Create Fireworks Animation
+        function createFireworks() {
+            const container = document.getElementById('fireworks-container');
+            if (!container) return;
+            
+            const colors = ['#3b82f6', '#2563eb', '#60a5fa', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#ec4899'];
+            const fireworksCount = 8;
+            
+            for (let i = 0; i < fireworksCount; i++) {
+                setTimeout(() => {
+                    // Random position for firework launch
+                    const x = Math.random() * window.innerWidth;
+                    const y = window.innerHeight + 50;
+                    
+                    // Create firework
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = x + 'px';
+                    firework.style.top = y + 'px';
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.boxShadow = `0 0 10px ${firework.style.backgroundColor}`;
+                    container.appendChild(firework);
+                    
+                    // Animate firework going up
+                    const targetY = 100 + Math.random() * (window.innerHeight * 0.4);
+                    const duration = 800 + Math.random() * 400;
+                    
+                    firework.animate([
+                        { transform: 'translateY(0)', opacity: 1 },
+                        { transform: `translateY(-${targetY}px)`, opacity: 1 }
+                    ], {
+                        duration: duration,
+                        easing: 'ease-out'
+                    }).onfinish = () => {
+                        // Explode firework
+                        explodeFirework(firework, colors);
+                    };
+                }, i * 200);
+            }
+            
+            // Clean up container after animation
+            setTimeout(() => {
+                if (container) {
+                    container.style.opacity = '0';
+                    container.style.transition = 'opacity 0.5s';
+                    setTimeout(() => {
+                        container.remove();
+                    }, 500);
+                }
+            }, 5000);
+        }
+        
+        // Explode firework into particles
+        function explodeFirework(firework, colors) {
+            const rect = firework.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const particleCount = 30;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Remove original firework
+            firework.remove();
+            
+            // Create particles
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework-particle';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.backgroundColor = color;
+                particle.style.boxShadow = `0 0 8px ${color}`;
+                
+                const container = document.getElementById('fireworks-container');
+                if (container) {
+                    container.appendChild(particle);
+                }
+                
+                // Random direction and distance
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const distance = 80 + Math.random() * 60;
+                const endX = x + Math.cos(angle) * distance;
+                const endY = y + Math.sin(angle) * distance;
+                
+                particle.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(1)', 
+                        opacity: 1 
+                    },
+                    { 
+                        transform: `translate(${endX - x}px, ${endY - y}px) scale(0)`, 
+                        opacity: 0 
+                    }
+                ], {
+                    duration: 1000 + Math.random() * 500,
+                    easing: 'ease-out'
+                }).onfinish = () => {
+                    particle.remove();
+                };
+            }
+        }
+    });
+</script>
+{% endblock %}

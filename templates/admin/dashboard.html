@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - LinguaGo{% endblock %}
+
+{% block content %}
+<style>
+    /* Logo-inspired blue gradient - matching logo blue */
+    .logo-blue-gradient {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Blue progress bar matching logo */
+    .logo-blue-progress {
+        background: linear-gradient(90deg, #93c5fd 0%, #60a5fa 50%, #3b82f6 100%);
+    }
+    /* Blue button matching logo */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="mb-10" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)">
+    <div class="transition-all duration-500" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <h1 class="text-4xl md:text-5xl font-bold mb-3 logo-blue-gradient">
+            Admin Dashboard
+        </h1>
+        <p class="text-lg text-stone-600 dark:text-stone-400 flex items-center gap-2">
+            <i data-lucide="shield" class="w-5 h-5 text-blue-400"></i>
+            Manage content, users, and view analytics
+        </p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid md:grid-cols-3 gap-6 mb-8" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+    <div class="card bg-gradient-to-r from-blue-500 to-blue-600 border-none shadow-lg text-white"
+         :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+         style="transition-delay: 0ms">
+        <div class="card-body p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-4xl font-bold mb-1">{{ total_users }}</div>
+                    <div class="text-blue-100 text-sm">Total Users</div>
+                </div>
+                <div class="avatar placeholder">
+                    <div class="bg-white/20 text-white rounded-full w-16 h-16">
+                        <i data-lucide="users" class="w-8 h-8"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card bg-gradient-to-r from-green-500 to-green-600 border-none shadow-lg text-white"
+         :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+         style="transition-delay: 100ms">
+        <div class="card-body p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-4xl font-bold mb-1">{{ total_lessons }}</div>
+                    <div class="text-green-100 text-sm">Total Lessons</div>
+                </div>
+                <div class="avatar placeholder">
+                    <div class="bg-white/20 text-white rounded-full w-16 h-16">
+                        <i data-lucide="book-open" class="w-8 h-8"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card bg-gradient-to-r from-purple-500 to-purple-600 border-none shadow-lg text-white"
+         :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+         style="transition-delay: 200ms">
+        <div class="card-body p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-4xl font-bold mb-1">{{ level_stats|map(attribute='completed_count')|sum }}</div>
+                    <div class="text-purple-100 text-sm">Certificates Issued</div>
+                </div>
+                <div class="avatar placeholder">
+                    <div class="bg-white/20 text-white rounded-full w-16 h-16">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Level Completion Statistics -->
+<div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 mb-6"
+     x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 300)">
+    <div class="card-body" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="avatar placeholder">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">Level Completion Statistics</h2>
+        </div>
+        <div class="space-y-4">
+            {% for stat in level_stats %}
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-semibold text-stone-700 dark:text-stone-200">{{ stat.level.name }}</span>
+                    <span class="text-sm text-stone-600 dark:text-stone-400">{{ stat.completed_count }} users completed</span>
+                </div>
+                <div class="w-full bg-stone-200 dark:bg-stone-800 rounded-full h-3 overflow-hidden">
+                    {% set percent = (stat.completed_count / total_users * 100) if total_users > 0 else 0 %}
+                    <div class="logo-blue-progress h-3 rounded-full transition-all duration-500" 
+                         style="width: {{ percent }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Management Cards -->
+<div class="grid md:grid-cols-3 gap-6" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 400)">
+    <a href="{{ url_for('admin_lessons') }}" 
+       class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 hover:scale-[1.02]"
+       :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+       style="transition-delay: 0ms">
+        <div class="card-body p-6 text-center">
+            <div class="avatar placeholder mb-4 justify-center">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-16 h-16">
+                    <i data-lucide="book" class="w-8 h-8"></i>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-stone-700 dark:text-stone-200">Manage Lessons</h3>
+            <p class="text-stone-600 dark:text-stone-400">Add, edit, and delete lessons</p>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('admin_quizzes') }}" 
+       class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 hover:scale-[1.02]"
+       :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+       style="transition-delay: 100ms">
+        <div class="card-body p-6 text-center">
+            <div class="avatar placeholder mb-4 justify-center">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-16 h-16">
+                    <i data-lucide="edit" class="w-8 h-8"></i>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-stone-700 dark:text-stone-200">Manage Quizzes</h3>
+            <p class="text-stone-600 dark:text-stone-400">Add, edit, and delete quizzes</p>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('admin_users') }}" 
+       class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 hover:scale-[1.02]"
+       :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+       style="transition-delay: 200ms">
+        <div class="card-body p-6 text-center">
+            <div class="avatar placeholder mb-4 justify-center">
+                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-16 h-16">
+                    <i data-lucide="user-circle" class="w-8 h-8"></i>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-stone-700 dark:text-stone-200">Manage Users</h3>
+            <p class="text-stone-600 dark:text-stone-400">View and manage user accounts</p>
+        </div>
+    </a>
+</div>
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

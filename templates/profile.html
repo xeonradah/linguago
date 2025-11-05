@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - LinguaGo{% endblock %}
+
+{% block content %}
+<style>
+    /* Logo-inspired blue gradient - matching logo blue */
+    .logo-blue-gradient {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Blue button matching logo */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+</style>
+
+<div class="max-w-4xl mx-auto" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)">
+    <!-- Hero Section -->
+    <div class="mb-10 transition-all duration-500" :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'">
+        <h1 class="text-2xl md:text-3xl font-bold mb-3 logo-blue-gradient">
+            My Profile
+        </h1>
+        <p class="text-lg text-stone-600 dark:text-stone-400 flex items-center gap-2">
+            <i data-lucide="user" class="w-5 h-5 text-blue-400"></i>
+            Manage your account and view your achievements
+        </p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid md:grid-cols-2 gap-6 mb-8" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 200)">
+        <!-- Account Information Card -->
+        <div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800"
+             :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+             style="transition-delay: 0ms">
+            <div class="card-body">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="avatar placeholder">
+                        <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                            <i data-lucide="user-circle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">Account Information</h2>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="user" class="w-5 h-5 text-blue-400 flex-shrink-0"></i>
+                        <div class="flex-1">
+                            <span class="text-sm text-stone-500 dark:text-stone-400">Fullname</span>
+                            <p class="font-semibold text-stone-700 dark:text-stone-200">{{ current_user.username }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="mail" class="w-5 h-5 text-blue-400 flex-shrink-0"></i>
+                        <div class="flex-1">
+                            <span class="text-sm text-stone-500 dark:text-stone-400">Email</span>
+                            <p class="font-semibold text-stone-700 dark:text-stone-200">{{ current_user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="calendar" class="w-5 h-5 text-blue-400 flex-shrink-0"></i>
+                        <div class="flex-1">
+                            <span class="text-sm text-stone-500 dark:text-stone-400">Member since</span>
+                            <p class="font-semibold text-stone-700 dark:text-stone-200">{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Learning Stats Card -->
+        <div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800 transition-all duration-300 hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800"
+             :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+             style="transition-delay: 100ms">
+            <div class="card-body">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="avatar placeholder">
+                        <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                            <i data-lucide="trending-up" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">Learning Stats</h2>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="award" class="w-5 h-5 text-blue-400 flex-shrink-0"></i>
+                        <div class="flex-1">
+                            <span class="text-sm text-stone-500 dark:text-stone-400">Certificates earned</span>
+                            <p class="font-semibold text-stone-700 dark:text-stone-200 text-2xl text-blue-500 dark:text-blue-400">{{ certificates|length }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-blue-400 flex-shrink-0"></i>
+                        <div class="flex-1">
+                            <span class="text-sm text-stone-500 dark:text-stone-400">Total lessons completed</span>
+                            <p class="font-semibold text-stone-700 dark:text-stone-200 text-2xl text-blue-500 dark:text-blue-400">{{ current_user.progress|selectattr('completed', 'equalto', True)|list|length }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Certificates Section -->
+    <div class="card bg-stone-50 dark:bg-stone-900/30 shadow-sm border border-stone-200 dark:border-stone-800"
+         x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 300)">
+        <div class="card-body">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="avatar placeholder">
+                    <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-12 h-12">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <h2 class="card-title text-2xl text-stone-700 dark:text-stone-200">My Certificates</h2>
+            </div>
+            
+            {% if certificates %}
+            <div class="grid md:grid-cols-2 gap-4" 
+                 :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+                 style="transition-delay: 200ms">
+                {% for cert in certificates %}
+                <div class="card bg-white dark:bg-stone-900/20 border border-blue-200 dark:border-blue-800 transition-all duration-300 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 hover:scale-[1.02]">
+                    <div class="card-body p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-stone-700 dark:text-stone-200">{{ cert.level.name }}</h3>
+                            <div class="avatar placeholder">
+                                <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full w-10 h-10">
+                                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 text-sm text-stone-500 dark:text-stone-400">
+                            <i data-lucide="calendar-check" class="w-4 h-4 text-blue-400"></i>
+                            <span>Completed: {{ cert.completed_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                        <a href="{{ url_for('certificate', level_id=cert.level_id) }}" 
+                           class="btn btn-sm gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md w-full">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Download Certificate
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-16" 
+                 :class="loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
+                 style="transition-delay: 200ms">
+                <div class="flex justify-center mb-4">
+                    <div class="avatar placeholder">
+                        <div class="bg-stone-100 dark:bg-stone-800 text-stone-400 dark:text-stone-600 rounded-full w-16 h-16">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 text-stone-700 dark:text-stone-200">No certificates yet</h3>
+                <p class="text-stone-500 dark:text-stone-400 mb-6">Complete a level to earn your first certificate!</p>
+                <a href="{{ url_for('dashboard') }}" class="btn gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Go to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize Lucide icons after content loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Lesson - Admin - LinguaGo{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('admin_lessons') }}" class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center">
+        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+        </svg>
+        Back to Lessons
+    </a>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+    <h1 class="text-3xl font-bold mb-6">Edit Lesson</h1>
+    
+    <form method="POST">
+        <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">Lesson Title</label>
+                <input type="text" name="title" value="{{ lesson.title }}" required 
+                       class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">Level</label>
+                <select name="level_id" required 
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+                    {% for level in levels %}
+                    <option value="{{ level.id }}" {% if level.id == lesson.level_id %}selected{% endif %}>
+                        {{ level.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Order Number</label>
+            <input type="number" name="order_num" value="{{ lesson.order_num }}" required 
+                   class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Content (HTML)</label>
+            <textarea name="content_html" rows="10" required 
+                      class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500">{{ lesson.content_html }}</textarea>
+        </div>
+        <!-- For Audio -->
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2">Audio Path</label>
+            <input type="text" name="audio_path" value="{{ lesson.audio_path or '' }}" 
+                   class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500"
+                   placeholder="e.g., audio/lesson1.mp3">
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Path to the audio file relative to the static folder</p>
+        </div>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition">
+            Update Lesson
+        </button>
+    </form>
+</div>
+{% endblock %}

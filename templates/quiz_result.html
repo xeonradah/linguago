@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result - {{ lesson.title }} - LinguaGo{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Back Navigation -->
+    <div class="mb-6">
+        <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+            Back to Lesson
+        </a>
+    </div>
+    
+    <!-- Result Card -->
+    <div class="card bg-stone-50 dark:bg-stone-900/30 shadow-xl border border-stone-200 dark:border-stone-800">
+        <div class="card-body">
+            <!-- Confetti Container for Success -->
+            {% if passed %}
+            <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50"></div>
+            {% endif %}
+            
+            <div class="text-center py-8">
+                {% if passed %}
+                <!-- PASSED ANIMATION -->
+                <div class="mb-8 flex justify-center">
+                    <div id="success-icon" class="relative">
+                        <div class="w-24 h-24 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center shadow-lg transform scale-0 transition-all duration-500">
+                            <i data-lucide="check-circle" class="w-16 h-16 text-white"></i>
+                        </div>
+                        <!-- Ripple Effects -->
+                        <div class="absolute inset-0 rounded-full border-4 border-green-400 opacity-0 animate-ping"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-green-300 opacity-0 animate-ping" style="animation-delay: 0.2s;"></div>
+                    </div>
+                </div>
+                
+                <!-- Success Message -->
+                <h1 id="success-title" class="text-4xl md:text-5xl font-bold text-green-600 dark:text-green-400 mb-4 opacity-0 transform translate-y-10 flex items-center justify-center gap-3">
+                    <i data-lucide="party-popper" class="w-10 h-10 md:w-12 md:h-12"></i>
+                    <span>Congratulations!</span>
+                </h1>
+                <p id="success-subtitle" class="text-xl md:text-2xl text-stone-700 dark:text-stone-300 mb-6 opacity-0 transform translate-y-10">
+                    You Passed the Quiz!
+                </p>
+                
+                <!-- Score Display -->
+                <div id="score-display" class="inline-block bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-6 rounded-xl shadow-lg mb-6 opacity-0 transform scale-0">
+                    <div class="text-5xl font-bold mb-2">{{ score }}%</div>
+                    <div class="text-lg flex items-center justify-center gap-2">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                        <span>Score</span>
+                    </div>
+                </div>
+                
+                <!-- Success Badge -->
+                <div id="success-badge" class="inline-flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg border border-green-200 dark:border-green-800 mb-6 opacity-0">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    <span class="font-semibold">Lesson Completed!</span>
+                </div>
+                
+                <!-- Message -->
+                <p id="message" class="text-lg text-stone-600 dark:text-stone-400 mb-8 max-w-2xl mx-auto opacity-0 flex items-center justify-center gap-2">
+                    <i data-lucide="trophy" class="w-5 h-5 text-green-500"></i>
+                    <span>Great job! You've successfully completed this lesson. Keep up the excellent work!</span>
+                </p>
+                
+                {% else %}
+                <!-- FAILED ANIMATION -->
+                <div class="mb-8 flex justify-center">
+                    <div id="failure-icon" class="relative">
+                        <div class="w-24 h-24 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center shadow-lg transform scale-0 transition-all duration-500">
+                            <i data-lucide="x-circle" class="w-16 h-16 text-white"></i>
+                        </div>
+                        <!-- Pulse Effect -->
+                        <div class="absolute inset-0 rounded-full border-4 border-red-400 opacity-0 animate-pulse"></div>
+                    </div>
+                </div>
+                
+                <!-- Failure Message -->
+                <h1 id="failure-title" class="text-4xl md:text-5xl font-bold text-red-600 dark:text-red-400 mb-4 opacity-0 transform translate-y-10 flex items-center justify-center gap-3">
+                    <i data-lucide="refresh-cw" class="w-10 h-10 md:w-12 md:h-12"></i>
+                    <span>Try Again!</span>
+                </h1>
+                <p id="failure-subtitle" class="text-xl md:text-2xl text-stone-700 dark:text-stone-300 mb-6 opacity-0 transform translate-y-10">
+                    You didn't pass this time
+                </p>
+                
+                <!-- Score Display -->
+                <div id="score-display" class="inline-block bg-gradient-to-r from-red-500 to-red-600 text-white px-8 py-6 rounded-xl shadow-lg mb-4 opacity-0 transform scale-0">
+                    <div class="text-5xl font-bold mb-2">{{ score }}%</div>
+                    <div class="text-lg flex items-center justify-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                        <span>Score</span>
+                    </div>
+                </div>
+                
+                <!-- Pass Score Info -->
+                <div id="pass-info" class="inline-flex items-center gap-2 px-4 py-2 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 rounded-lg border border-yellow-200 dark:border-yellow-800 mb-6 opacity-0">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    <span>You need <strong>{{ quiz.pass_score }}%</strong> to pass</span>
+                </div>
+                
+                <!-- Message -->
+                <p id="message" class="text-lg text-stone-600 dark:text-stone-400 mb-8 max-w-2xl mx-auto opacity-0 flex items-center justify-center gap-2">
+                    <i data-lucide="target" class="w-5 h-5 text-red-500"></i>
+                    <span>Review the lesson and try again. You've got this!</span>
+                </p>
+                
+                {% endif %}
+                
+                <!-- Unlock Notifications -->
+                {% if lesson_unlocked or level_unlocked %}
+                <div id="unlock-notifications" class="mb-6 opacity-0">
+                    {% if level_unlocked %}
+                    <div class="mb-4 p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl shadow-lg animate-unlock-pulse">
+                        <div class="flex items-center justify-center gap-3">
+                            <i data-lucide="sparkles" class="w-6 h-6 animate-spin"></i>
+                            <div>
+                                <div class="font-bold text-lg">New Level Unlocked!</div>
+                                <div class="text-sm opacity-90">You've completed this level! A new level is now available.</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson_unlocked %}
+                    <div class="p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl shadow-lg animate-unlock-pulse">
+                        <div class="flex items-center justify-center gap-3">
+                            <i data-lucide="lock-open" class="w-6 h-6"></i>
+                            <div>
+                                <div class="font-bold text-lg">Next Lesson Unlocked!</div>
+                                <div class="text-sm opacity-90">Continue your learning journey!</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <!-- Redirecting Message -->
+                <div id="redirect-message" class="text-sm text-stone-500 dark:text-stone-400 mb-6 opacity-0 flex items-center justify-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>Redirecting to dashboard in <strong id="countdown">5</strong> seconds...</span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div id="action-buttons" class="flex flex-col sm:flex-row justify-center gap-4 mt-8 opacity-0">
+                    <a href="{{ url_for('dashboard') }}{% if lesson_unlocked or level_unlocked %}?lesson_unlocked={{ 1 if lesson_unlocked else 0 }}&level_unlocked={{ 1 if level_unlocked else 0 }}{% endif %}" 
+                       class="btn gap-2 logo-blue-button text-white border-none shadow-sm hover:shadow-md">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" 
+                       class="btn gap-2 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 shadow-sm">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        Back to Lesson
+                    </a>
+                    {% if not passed %}
+                    <a href="{{ url_for('quiz', quiz_id=quiz.id) }}" 
+                       class="btn gap-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-none shadow-sm hover:shadow-md">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Try Again
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Logo-inspired blue button matching dashboard */
+    .logo-blue-button {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        border: none;
+        color: white;
+    }
+    .logo-blue-button:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    @keyframes confetti-fall {
+        0% {
+            transform: translateY(-100vh) rotate(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(100vh) rotate(720deg);
+            opacity: 0;
+        }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: #f0f;
+        animation: confetti-fall 3s linear forwards;
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    .animate-scale-in {
+        animation: scaleIn 0.6s ease-out forwards;
+    }
+    
+    .animate-shake {
+        animation: shake 0.5s ease-in-out;
+    }
+    
+    @keyframes unlock-pulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        50% {
+            transform: scale(1.02);
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4);
+        }
+    }
+    
+    .animate-unlock-pulse {
+        animation: unlock-pulse 2s ease-in-out infinite;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passed = {{ 'true' if passed else 'false' }};
+        let countdown = 5;
+        const countdownElement = document.getElementById('countdown');
+        
+        // Success Animation Sequence
+        if (passed) {
+            // Create confetti
+            createConfetti();
+            
+            // Animate success icon
+            setTimeout(() => {
+                const icon = document.getElementById('success-icon').querySelector('div');
+                icon.classList.remove('scale-0');
+                icon.classList.add('scale-100');
+            }, 100);
+            
+            // Animate title
+            setTimeout(() => {
+                const title = document.getElementById('success-title');
+                title.classList.remove('opacity-0', 'translate-y-10');
+                title.classList.add('opacity-100', 'translate-y-0');
+                title.style.transition = 'all 0.6s ease-out';
+            }, 400);
+            
+            // Animate subtitle
+            setTimeout(() => {
+                const subtitle = document.getElementById('success-subtitle');
+                subtitle.classList.remove('opacity-0', 'translate-y-10');
+                subtitle.classList.add('opacity-100', 'translate-y-0');
+                subtitle.style.transition = 'all 0.6s ease-out';
+            }, 600);
+            
+            // Animate score
+            setTimeout(() => {
+                const score = document.getElementById('score-display');
+                score.classList.remove('opacity-0', 'scale-0');
+                score.classList.add('opacity-100', 'scale-100');
+                score.style.transition = 'all 0.6s ease-out';
+            }, 800);
+            
+            // Animate success badge
+            setTimeout(() => {
+                const badge = document.getElementById('success-badge');
+                badge.classList.remove('opacity-0');
+                badge.classList.add('opacity-100');
+                badge.style.transition = 'opacity 0.6s ease-out';
+            }, 1000);
+            
+            // Animate message
+            setTimeout(() => {
+                const message = document.getElementById('message');
+                message.classList.remove('opacity-0');
+                message.classList.add('opacity-100');
+                message.style.transition = 'opacity 0.6s ease-out';
+            }, 1200);
+            
+            // Animate unlock notifications if present
+            {% if lesson_unlocked or level_unlocked %}
+            setTimeout(() => {
+                const unlockNotifs = document.getElementById('unlock-notifications');
+                if (unlockNotifs) {
+                    unlockNotifs.classList.remove('opacity-0');
+                    unlockNotifs.classList.add('opacity-100');
+                    unlockNotifs.style.transition = 'opacity 0.8s ease-out';
+                }
+            }, 1400);
+            {% endif %}
+        } else {
+            // Failure Animation Sequence
+            // Animate failure icon
+            setTimeout(() => {
+                const icon = document.getElementById('failure-icon').querySelector('div');
+                icon.classList.remove('scale-0');
+                icon.classList.add('scale-100');
+            }, 100);
+            
+            // Animate title
+            setTimeout(() => {
+                const title = document.getElementById('failure-title');
+                title.classList.remove('opacity-0', 'translate-y-10');
+                title.classList.add('opacity-100', 'translate-y-0');
+                title.style.transition = 'all 0.6s ease-out';
+            }, 400);
+            
+            // Animate subtitle
+            setTimeout(() => {
+                const subtitle = document.getElementById('failure-subtitle');
+                subtitle.classList.remove('opacity-0', 'translate-y-10');
+                subtitle.classList.add('opacity-100', 'translate-y-0');
+                subtitle.style.transition = 'all 0.6s ease-out';
+            }, 600);
+            
+            // Animate score
+            setTimeout(() => {
+                const score = document.getElementById('score-display');
+                score.classList.remove('opacity-0', 'scale-0');
+                score.classList.add('opacity-100', 'scale-100');
+                score.style.transition = 'all 0.6s ease-out';
+            }, 800);
+            
+            // Animate pass info
+            setTimeout(() => {
+                const passInfo = document.getElementById('pass-info');
+                passInfo.classList.remove('opacity-0');
+                passInfo.classList.add('opacity-100');
+                passInfo.style.transition = 'opacity 0.6s ease-out';
+            }, 1000);
+            
+            // Animate message
+            setTimeout(() => {
+                const message = document.getElementById('message');
+                message.classList.remove('opacity-0');
+                message.classList.add('opacity-100');
+                message.style.transition = 'opacity 0.6s ease-out';
+            }, 1200);
+            
+            // Animate unlock notifications if present
+            {% if lesson_unlocked or level_unlocked %}
+            setTimeout(() => {
+                const unlockNotifs = document.getElementById('unlock-notifications');
+                if (unlockNotifs) {
+                    unlockNotifs.classList.remove('opacity-0');
+                    unlockNotifs.classList.add('opacity-100');
+                    unlockNotifs.style.transition = 'opacity 0.8s ease-out';
+                }
+            }, 1400);
+            {% endif %}
+        }
+        
+        // Show redirect message and action buttons
+        setTimeout(() => {
+            const redirectMsg = document.getElementById('redirect-message');
+            const actionButtons = document.getElementById('action-buttons');
+            redirectMsg.classList.remove('opacity-0');
+            redirectMsg.classList.add('opacity-100');
+            redirectMsg.style.transition = 'opacity 0.6s ease-out';
+            
+            actionButtons.classList.remove('opacity-0');
+            actionButtons.classList.add('opacity-100');
+            actionButtons.style.transition = 'opacity 0.6s ease-out';
+            
+            // Start countdown
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                if (countdownElement) {
+                    countdownElement.textContent = countdown;
+                }
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    // Redirect to dashboard with unlock info
+                    const lessonUnlocked = {{ 'true' if lesson_unlocked else 'false' }};
+                    const levelUnlocked = {{ 'true' if level_unlocked else 'false' }};
+                    let redirectUrl = "{{ url_for('dashboard') }}";
+                    if (lessonUnlocked || levelUnlocked) {
+                        redirectUrl += `?lesson_unlocked=${lessonUnlocked ? 1 : 0}&level_unlocked=${levelUnlocked ? 1 : 0}`;
+                    }
+                    window.location.href = redirectUrl;
+                }
+            }, 1000);
+        }, passed ? ({{ 'true' if lesson_unlocked or level_unlocked else 'false' }} ? 2000 : 1400) : 1600);
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#3b82f6', '#2563eb', '#60a5fa', '#10b981', '#059669', '#f59e0b'];
+            const container = document.getElementById('confetti-container');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 50);
+            }
+        }
+    });
+    
+    // Initialize Lucide icons after animations
+    setTimeout(() => {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }, 100);
+</script>
+{% endblock %}
+

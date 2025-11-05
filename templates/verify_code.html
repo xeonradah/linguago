@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Code - LinguaGo{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-12rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-white">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Logo and Header -->
+        <div class="text-center">
+            <div class="flex justify-center mb-6">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="LinguaGo Logo" class="h-20 w-20 rounded-2xl shadow-lg">
+            </div>
+            <h2 class="text-4xl font-bold text-gray-900">Verify Code</h2>
+            <p class="mt-2 text-sm text-gray-600">Enter the 6-digit code sent to your email</p>
+            <p class="mt-1 text-xs text-gray-500">{{ email }}</p>
+        </div>
+
+        <!-- Card -->
+        <div class="card bg-white shadow-2xl border border-gray-200">
+            <div class="card-body p-8">
+                <form method="POST" action="{{ url_for('verify_code') }}" x-data="{ loading: false }" @submit="loading = true">
+                    <input type="hidden" name="email" value="{{ email }}">
+                    
+                    <!-- Code Input Field -->
+                    <div class="form-control mb-6">
+                        <label class="label" for="code">
+                            <span class="label-text font-semibold flex items-center gap-2 text-gray-700">
+                                <i data-lucide="key" class="w-4 h-4"></i>
+                                Verification Code
+                            </span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="code" 
+                            name="code" 
+                            required
+                            placeholder="Enter 6-digit code"
+                            class="input input-bordered w-full bg-white border-gray-300 text-gray-900 focus:input-primary focus:border-primary transition-all text-center text-2xl font-bold tracking-widest"
+                            autocomplete="one-time-code"
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            inputmode="numeric"
+                            x-on:input="if ($event.target.value.length > 6) $event.target.value = $event.target.value.slice(0, 6); $event.target.value = $event.target.value.replace(/[^0-9]/g, '')"
+                        >
+                        <label class="label">
+                            <span class="label-text-alt text-gray-500">Check your email for the verification code</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        class="btn btn-primary w-full text-lg font-semibold text-white"
+                        :class="{ 'loading': loading }"
+                        :disabled="loading"
+                    >
+                        <span x-show="!loading" class="flex items-center gap-2 text-white">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            Verify Code
+                        </span>
+                        <span x-show="loading" class="text-white">Verifying...</span>
+                    </button>
+                </form>
+                
+                <!-- Resend Code Link -->
+                <div class="text-center mt-4">
+                    <p class="text-sm text-gray-600">
+                        Didn't receive the code?
+                        <a href="{{ url_for('forgot_password') }}" class="link link-primary font-semibold text-blue-600 hover:text-blue-700 ml-1">
+                            Resend Code
+                        </a>
+                    </p>
+                </div>
+                
+                <!-- Back to Login Link -->
+                <p class="text-center text-sm mt-6">
+                    <a href="{{ url_for('login') }}" class="link link-primary font-semibold text-blue-600 hover:text-blue-700 flex items-center justify-center gap-2">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        Back to Login
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize icons after page load
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        
+        // Auto-focus on code input
+        const codeInput = document.getElementById('code');
+        if (codeInput) {
+            codeInput.focus();
+        }
+        
+        // Auto-advance input (paste support)
+        codeInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            const numbers = pasted.replace(/[^0-9]/g, '').slice(0, 6);
+            codeInput.value = numbers;
+        });
+    });
+</script>
+{% endblock %}
+
